@@ -54,9 +54,9 @@ Render a diagram via GET. Use type (mermaid, d2, …), query (source code), and 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `type` | query | string (`mermaid`, `graphviz`, `plantuml`, `d2`, `svgbob`, `nomnoml`) | ✅ | Diagram language. |
-| `query` | query | string | ✅ | Diagram source code (URL-encoded). |
-| `format` | query | string (`svg`, `png`, `jpeg`, `pdf`) | — | Use png so ChatGPT can display the image. svg is for download or infinite scale. |
-| `share` | query | boolean | — | If true, persist the result and return share URLs instead of an image. Leave false to get the image. |
+| `query` | query | string | ✅ | Diagram source. Paste the source itself. The request encodes it. |
+| `format` | query | string (`svg`, `png`, `jpeg`, `pdf`) | — | Output format. **Default:** `svg`. |
+| `share` | query | boolean | — | Persist the result and return share URLs instead of the image. |
 
 ### Python example
 
@@ -119,10 +119,10 @@ Describe a diagram in plain English via GET and get a rendered image back. Power
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| `prompt` | query | string | ✅ | Describe your diagram in plain English (max 1000 chars). Be specific: mention the diagram type, key entities, and relationships. |
-| `diagram_type` | query | string (`mermaid`, `d2`, `plantuml`, `graphviz`) | — | Preferred diagram language. AI chooses if omitted. Examples: "mermaid", "d2", "plantuml", "graphviz". |
-| `output_format` | query | string (`svg`, `png`, `jpeg`, `pdf`) | — | Output format. Default: "svg". |
-| `share` | query | boolean | — | Set share=true to persist the config and receive JSON instead of an image: { id, render_url, view_url, embed_url, expires_in }. Free plan: 3-day expiry. Paid plan: 6-month expiry. |
+| `prompt` | query | string | ✅ | Describe the diagram in plain language. **Maximum 1000 characters.** Name the diagram type, the entities, and how they connect. |
+| `diagram_type` | query | string (`mermaid`, `d2`, `plantuml`, `graphviz`) | — | Preferred diagram language. If you omit it, the model chooses. |
+| `output_format` | query | string (`svg`, `png`, `jpeg`, `pdf`) | — | Output format. **Default:** `svg`. |
+| `share` | query | boolean | — | Persist the result and return share URLs instead of the image. |
 
 ### Python example
 
