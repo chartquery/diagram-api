@@ -9,14 +9,14 @@
 The **ChartQuery Diagram API** renders diagram-as-code (Mermaid, Graphviz, PlantUML, D2 and 24 other languages) to PNG, SVG, JPEG or PDF — or generates a diagram from a plain-English prompt.
 
 - **Diagram Render API** — Render a diagram via GET.
-- **AI Diagram API** — Describe a diagram in plain English via GET and get a rendered image back.
+- **AI Diagram API** — Generate a diagram from a prompt.
 
 Use it for docs, READMEs, wikis, architecture diagrams and AI assistants.
 
 | Endpoint | Request | Credits |
 |---|---|---|
 | [Diagram Render API](#diagram-render-api) | `GET /v1/diagram` | 5 |
-| [AI Diagram API](#ai-diagram-api) | `GET /v1/diagram/ai` | 10 |
+| [AI Diagram API](#ai-diagram-api) | `POST /v1/diagram/ai` | 10 |
 
 ## Table of contents
 
@@ -111,18 +111,16 @@ The response body is the generated file (saved as `diagram.png` in every example
 
 ## AI Diagram API
 
-Describe a diagram in plain English via GET and get a rendered image back. Powered by AI.
+Generate a diagram from a prompt. POST prompt (5-1000 chars). Optional diagram_type (mermaid, d2, plantuml, graphviz). Use output_format png so ChatGPT can display the image. Example: {"prompt":"Flowchart: start, review, done","diagram_type":"mermaid","output_format":"png"}
 
-`GET https://api.chartquery.com/v1/diagram/ai` · **10 credits per request** · [API reference](https://app.chartquery.com/openapi)
+`POST https://api.chartquery.com/v1/diagram/ai` · **10 credits per request** · [API reference](https://app.chartquery.com/openapi)
 
 ### Request parameters
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| `prompt` | query | string | ✅ | Describe the diagram in plain language. **Maximum 1000 characters.** Name the diagram type, the entities, and how they connect. |
-| `diagram_type` | query | string (`mermaid`, `d2`, `plantuml`, `graphviz`) | — | Preferred diagram language. If you omit it, the model chooses. |
-| `output_format` | query | string (`svg`, `png`, `jpeg`, `pdf`) | — | Output format. **Default:** `svg`. |
-| `share` | query | boolean | — | Persist the result and return share URLs instead of the image. |
+| `output_format` | body | str | ✅ | JSON body field |
+| `prompt` | body | str | ✅ | JSON body field |
 
 ### Python example
 
@@ -134,13 +132,10 @@ import requests
 API_KEY = os.environ["CHARTQUERY_API_KEY"]
 HEADERS = {"x-api-key": API_KEY}
 
-response = requests.get(
+response = requests.post(
     "https://api.chartquery.com/v1/diagram/ai",
     headers=HEADERS,
-    params={
-        "prompt": "Sequence diagram of a user logging in through an API gateway to an auth service",
-        "output_format": "png",
-    },
+    json={'output_format': 'svg', 'prompt': 'A flowchart of a CI/CD pipeline: push to git, lint, unit tests, build docker image, push to registry, deploy to staging, run e2e tests, deploy to production'},
     timeout=120,
 )
 response.raise_for_status()
@@ -157,12 +152,14 @@ import { writeFile } from "node:fs/promises";
 
 const headers = { "x-api-key": process.env.CHARTQUERY_API_KEY!, "Content-Type": "application/json" };
 
-const params = new URLSearchParams({
-  "prompt": "Sequence diagram of a user logging in through an API gateway to an auth service",
-  "output_format": "png",
+const response = await fetch("https://api.chartquery.com/v1/diagram/ai", {
+  method: "POST",
+  headers,
+  body: JSON.stringify({
+  "output_format": "svg",
+  "prompt": "A flowchart of a CI/CD pipeline: push to git, lint, unit tests, build docker image, push to registry, deploy to staging, run e2e tests, deploy to production"
+}),
 });
-
-const response = await fetch(`https://api.chartquery.com/v1/diagram/ai?${params}`, { headers });
 if (!response.ok) throw new Error(`HTTP ${response.status}: ${await response.text()}`);
 
 await writeFile("ai-diagram.png", Buffer.from(await response.arrayBuffer()));

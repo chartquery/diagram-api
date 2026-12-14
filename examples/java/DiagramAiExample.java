@@ -40,9 +40,13 @@ public class DiagramAiExample {
     }
 
     public static void main(String[] args) throws Exception {
-        String query = "prompt=" + enc("Sequence diagram of a user logging in through an API gateway to an auth service") + "&"
-            + "output_format=" + enc("png");
-        HttpResponse<byte[]> response = call("GET", "https://api.chartquery.com/v1/diagram/ai" + (query.isEmpty() ? "" : "?" + query), null);
+        String body = """
+{
+  "output_format": "svg",
+  "prompt": "A flowchart of a CI/CD pipeline: push to git, lint, unit tests, build docker image, push to registry, deploy to staging, run e2e tests, deploy to production"
+}
+""";
+        HttpResponse<byte[]> response = call("POST", "https://api.chartquery.com/v1/diagram/ai", body);
         Files.write(Path.of("ai-diagram.png"), response.body());
         System.out.println("Saved ai-diagram.png");
     }

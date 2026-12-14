@@ -41,14 +41,8 @@ func call(method, target string, body []byte) []byte {
 func main() {
 	_ = url.Values{}
 	_ = json.Valid
-	params := url.Values{}
-	params.Set("prompt", "Sequence diagram of a user logging in through an API gateway to an auth service")
-	params.Set("output_format", "png")
-	target := "https://api.chartquery.com/v1/diagram/ai"
-	if len(params) > 0 {
-		target += "?" + params.Encode()
-	}
-	data := call("GET", target, nil)
+	body := []byte(`{"output_format": "svg", "prompt": "A flowchart of a CI/CD pipeline: push to git, lint, unit tests, build docker image, push to registry, deploy to staging, run e2e tests, deploy to production"}`)
+	data := call("POST", "https://api.chartquery.com/v1/diagram/ai", body)
 	if err := os.WriteFile("ai-diagram.png", data, 0o644); err != nil {
 		panic(err)
 	}

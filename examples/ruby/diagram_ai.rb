@@ -18,9 +18,7 @@ def call(method, url, body = nil)
   res.body
 end
 
-uri = URI("https://api.chartquery.com/v1/diagram/ai")
-uri.query = URI.encode_www_form('prompt' => 'Sequence diagram of a user logging in through an API gateway to an auth service', 'output_format' => 'png')
-response = call("GET", uri.to_s)
+response = call("POST", "https://api.chartquery.com/v1/diagram/ai", '{"output_format": "svg", "prompt": "A flowchart of a CI/CD pipeline: push to git, lint, unit tests, build docker image, push to registry, deploy to staging, run e2e tests, deploy to production"}')
 
 File.binwrite("ai-diagram.png", response)
 puts "Saved ai-diagram.png"

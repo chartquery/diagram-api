@@ -7,9 +7,9 @@ var apiKey = Environment.GetEnvironmentVariable("CHARTQUERY_API_KEY") ?? throw n
 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
-var query = "prompt=" + Uri.EscapeDataString("Sequence diagram of a user logging in through an API gateway to an auth service") + "&" +
-    "output_format=" + Uri.EscapeDataString("png");
-var response = await http.GetAsync("https://api.chartquery.com/v1/diagram/ai" + (query.Length > 0 ? "?" + query : ""));
+var body = new StringContent(@"{""output_format"": ""svg"", ""prompt"": ""A flowchart of a CI/CD pipeline: push to git, lint, unit tests, build docker image, push to registry, deploy to staging, run e2e tests, deploy to production""}", Encoding.UTF8, "application/json");
+var request = new HttpRequestMessage(new HttpMethod("POST"), "https://api.chartquery.com/v1/diagram/ai") { Content = body };
+var response = await http.SendAsync(request);
 if (!response.IsSuccessStatusCode)
 {
     Console.Error.WriteLine($"HTTP {(int)response.StatusCode}: {await response.Content.ReadAsStringAsync()}");

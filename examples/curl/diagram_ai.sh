@@ -3,10 +3,10 @@
 # Usage: CHARTQUERY_API_KEY=your-key bash diagram_ai.sh
 set -euo pipefail
 
-curl -sS --fail-with-body -G "https://api.chartquery.com/v1/diagram/ai" \
+curl -sS --fail-with-body -X POST "https://api.chartquery.com/v1/diagram/ai" \
   -H "x-api-key: ${CHARTQUERY_API_KEY}" \
-  --data-urlencode 'prompt=Sequence diagram of a user logging in through an API gateway to an auth service' \
-  --data-urlencode output_format=png \
+  -H "Content-Type: application/json" \
+  --data '{"output_format": "svg", "prompt": "A flowchart of a CI/CD pipeline: push to git, lint, unit tests, build docker image, push to registry, deploy to staging, run e2e tests, deploy to production"}' \
   -o ai-diagram.png
 
 echo "Saved ai-diagram.png"

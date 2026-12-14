@@ -26,11 +26,7 @@ function call(string $method, string $url, ?string $body = null): string
     return $res;
 }
 
-$query = http_build_query([
-    'prompt' => 'Sequence diagram of a user logging in through an API gateway to an auth service',
-    'output_format' => 'png'
-]);
-$response = call('GET', 'https://api.chartquery.com/v1/diagram/ai' . ($query ? '?' . $query : ''));
+$response = call('POST', 'https://api.chartquery.com/v1/diagram/ai', '{"output_format": "svg", "prompt": "A flowchart of a CI/CD pipeline: push to git, lint, unit tests, build docker image, push to registry, deploy to staging, run e2e tests, deploy to production"}');
 
 file_put_contents('ai-diagram.png', $response);
 echo 'Saved ai-diagram.png', PHP_EOL;

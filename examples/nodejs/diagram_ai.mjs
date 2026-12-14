@@ -4,11 +4,14 @@ import { writeFile } from "node:fs/promises";
 
 const headers = { "x-api-key": process.env.CHARTQUERY_API_KEY, "Content-Type": "application/json" };
 
-const params = new URLSearchParams({
-  "prompt": "Sequence diagram of a user logging in through an API gateway to an auth service",
-  "output_format": "png",
+const response = await fetch("https://api.chartquery.com/v1/diagram/ai", {
+  method: "POST",
+  headers,
+  body: JSON.stringify({
+  "output_format": "svg",
+  "prompt": "A flowchart of a CI/CD pipeline: push to git, lint, unit tests, build docker image, push to registry, deploy to staging, run e2e tests, deploy to production"
+}),
 });
-const response = await fetch(`https://api.chartquery.com/v1/diagram/ai?${params}`, { headers });
 if (!response.ok) {
   console.error(`HTTP ${response.status}: ${await response.text()}`);
   process.exit(1);
